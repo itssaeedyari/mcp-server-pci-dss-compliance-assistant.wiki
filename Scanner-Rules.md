@@ -8,8 +8,8 @@ Severities: **critical** means exposed cardholder data or keys, **high** a direc
 
 | Check | Severity | Requirement |
 |---|---|---|
-| Card number (Luhn-valid, major card prefix) in code, data or a comment | critical | 3.4.1 (related 3.5.1) |
-| Well-known public test card number (e.g. 4111 1111 1111 1111) | low | 3.4.1 |
+| Card number (Luhn-valid, major card prefix) in code, data or a comment | critical | 3.5.1 (related 3.4.1) |
+| Well-known public test card number (e.g. 4111 1111 1111 1111) | low | 3.5.1 |
 | Magnetic-stripe track data pattern | critical | 3.3.1 |
 | CVV/PIN/track variable written to a log or storage | critical | 3.3.1 |
 | CVV/PIN/track variable handled (not logged) | medium | 3.3.2 (related 3.3.1) |
@@ -31,7 +31,7 @@ Values loaded from the environment or written as placeholders (`${VAR}`, `<your-
 |---|---|---|
 | No `USER` in the final build stage (runs as root) | high | 2.2.1 |
 | Final `USER` is root | high | 2.2.1 |
-| `EXPOSE` of a remote-admin port (SSH 22, Telnet 23, RDP 3389, Docker API 2375) | high | 2.2.5 |
+| `EXPOSE` of a remote-admin or plaintext port (FTP 21, SSH 22, Telnet 23, RDP 3389, Docker API 2375) | high | 2.2.4 (related 2.2.5 for FTP, Telnet and Docker API) |
 | `EXPOSE` of a database or cache port | medium | 1.3.1 |
 
 ## docker-compose
@@ -44,7 +44,7 @@ Values loaded from the environment or written as placeholders (`${VAR}`, `<your-
 | No `user` set | medium | 2.2.1 |
 | `cap_add` with `ALL` or `SYS_ADMIN` | high | 2.2.1 |
 | Docker socket mounted | high | 2.2.1 |
-| Database, cache or admin port published on all interfaces (ports bound to 127.0.0.1 are fine) | high (admin) / medium (database) | 2.2.5 / 1.3.1 |
+| Database, cache or admin port published on all interfaces (ports bound to 127.0.0.1 are fine) | high (admin) / medium (database) | 2.2.4 / 1.3.1 |
 
 ## Kubernetes
 
@@ -57,7 +57,7 @@ Values loaded from the environment or written as placeholders (`${VAR}`, `<your-
 | `runAsNonRoot` not enforced | medium | 2.2.1 |
 | Capabilities `ALL` or `SYS_ADMIN` added | high | 2.2.1 |
 | Docker socket mounted via `hostPath` | high | 2.2.1 |
-| Database or admin port exposed by a `LoadBalancer` / `NodePort` Service or a `hostPort` | high (LoadBalancer, admin ports) / medium | 1.3.1 / 2.2.5 |
+| Database or admin port exposed by a `LoadBalancer` / `NodePort` Service or a `hostPort` | high (LoadBalancer, admin ports) / medium | 1.3.1 / 2.2.4 |
 
 ## nginx
 
@@ -76,14 +76,15 @@ Values loaded from the environment or written as placeholders (`${VAR}`, `<your-
 
 | Check | Severity | Requirement |
 |---|---|---|
-| Bucket ACL `public-read`, `public-read-write` or `authenticated-read` | high | 1.3.1 (related 7.2.1) |
-| S3 public access block setting turned off | high | 1.3.1 |
-| Resource policy allowing any principal (`*`) | high | 1.3.1 (related 7.2.1) |
+| Bucket ACL `public-read`, `public-read-write` or `authenticated-read` | high | 1.4.4 (related 7.2.1) |
+| S3 public access block setting turned off | high | 1.4.4 |
+| Resource policy allowing any principal (`*`) | high | 1.4.4 (related 7.2.1) |
 | Storage without encryption at rest (EBS, RDS, EFS, Redshift, ElastiCache) | high | 3.5.1 |
-| Database with `publicly_accessible = true` | high | 1.3.1 |
+| Database with `publicly_accessible = true` | high | 1.4.4 |
 | Security-group ingress from `0.0.0.0/0` or `::/0` to a database or admin port, or to all ports | high | 1.3.1 (related 1.2.1) |
 | CloudTrail `enable_logging = false` | high | 10.2.1 |
-| Other audit-logging settings set to `false` | medium | 10.2.1 |
+| `enable_log_file_validation = false` (log changes would go undetected) | medium | 10.3.4 (related 10.2.1) |
+| Other audit-logging settings (`logging_enabled`, `enable_audit_logging`, `audit_logging`) set to `false` | medium | 10.2.1 |
 
 ## Payment pages (`audit_payment_page_html`)
 
