@@ -7,6 +7,7 @@
 - [Scanner Rules](Scanner-Rules)
 - [How It Works](How-It-Works)
 - [Troubleshooting and FAQ](Troubleshooting-and-FAQ)
+- [Roadmap](Roadmap)
 - [Contributing](Contributing)
 
 **Links**

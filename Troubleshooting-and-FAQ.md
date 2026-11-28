@@ -43,4 +43,4 @@ They are pattern-based heuristics. They catch common mistakes quickly but miss i
 Its checks are language-agnostic patterns. The `language` parameter tailors the SQL-injection advice for Python, Java, JavaScript/TypeScript, Go, PHP, C# and Ruby.
 
 **Can I run the scanners in CI?**
-Not directly yet: they are exposed as MCP tools. SARIF v2.1.0 output for GitHub code scanning is planned for v1.1 on the [roadmap](https://github.com/itssaeedyari/mcp-server-pci-dss-compliance-assistant#roadmap).
+Not directly yet: they are exposed as MCP tools. SARIF v2.1.0 output for GitHub code scanning is planned for v1.1 on the [Roadmap](Roadmap).

@@ -21,6 +21,7 @@ An independent, community-maintained [MCP](https://modelcontextprotocol.io) serv
 | See every check the scanners run, with its PCI DSS requirement | [Scanner Rules](Scanner-Rules) |
 | Understand the architecture, search and security model | [How It Works](How-It-Works) |
 | Fix a problem or find a quick answer | [Troubleshooting and FAQ](Troubleshooting-and-FAQ) |
+| See what is planned next | [Roadmap](Roadmap) |
 | Report a bug, suggest a rule or send a pull request | [Contributing](Contributing) |
 
 ## At a glance
