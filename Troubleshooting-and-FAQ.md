@@ -11,8 +11,9 @@
 | The client says the server failed to start | Use the full path to `uv` as `command`, and check the folder path in `args`. See [Connecting Clients](Connecting-Clients#tips). |
 | The assistant answers from memory instead of using the tools | Add the standing instruction from [Connecting Clients](Connecting-Clients#tips). |
 | `uv run pci-dss-mcp` seems to hang | It is waiting for an MCP client on stdin. Use the MCP Inspector to try it by hand. |
-| Docker: `PCI_DSS_DATA_PATH is set to '/app/data/processed/...' but that file does not exist` | Mount your dataset folder: `-v /path/to/data/processed:/app/data/processed:ro`. |
-| `audit_directory` refuses a path | It does not scan filesystem roots, system folders (`/etc`, `/usr`, `/var`, ...) or your home folder itself. Point it at a project folder. |
+| Docker: `PCI_DSS_DATA_PATH is set to '/app/data/processed/...', but that file does not exist` | Mount your dataset folder: `-v /path/to/data/processed:/app/data/processed:ro`. |
+| `audit_directory`: `directory_path does not exist or cannot be resolved` | Check the path. In Docker, pass the container path (`/workspace`), not the folder's path on your machine. |
+| `audit_directory` refuses a path | It does not scan the filesystem root, exact system paths (`/etc`, `/usr`, `/var`, ...) or your home folder itself; subfolders such as `/var/www` are fine. Point it at a project folder. |
 | `audit_directory` reports `truncated: true` | Raise `max_files` (up to 1,000) or audit subfolders separately. |
 
 ## FAQ
@@ -33,7 +34,7 @@ The server makes no network calls. Your MCP client, however, sends your prompts 
 PCI DSS v4.0.1, Requirements 1-12 (249 controls). Appendix A (A1-A3) is not included.
 
 **How reliable are the SAQ checklists?**
-Approximate. SAQ-D includes every control; SAQ-A uses a built-in list; SAQ-A-EP is mapped by requirement family. Confirm applicability against the official SAQ and with your acquirer.
+Approximate. SAQ-D includes every control, including the 16 that apply only to service providers, which a merchant's SAQ D does not contain; SAQ-A uses a built-in list; SAQ-A-EP is mapped by requirement family. Confirm applicability against the official SAQ and with your acquirer.
 
 **How reliable are the scanners?**
 They are pattern-based heuristics. They catch common mistakes quickly but miss issues and report false positives, so review every finding. See [Scanner Rules](Scanner-Rules) for exactly what they check.

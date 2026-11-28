@@ -49,6 +49,8 @@ Copy [`examples/vscode_mcp.json`](https://github.com/itssaeedyari/mcp-server-pci
 }
 ```
 
+This makes the server available only while this repository is open. To use it in your own projects, run **MCP: Open User Configuration** from the Command Palette and add the same `"pci-dss"` entry, with the absolute path to your clone in place of `${workspaceFolder}`.
+
 ## Docker
 
 Build the image first (`docker build -t pci-dss-mcp .`), then use [`examples/docker_mcp.json`](https://github.com/itssaeedyari/mcp-server-pci-dss-compliance-assistant/blob/main/examples/docker_mcp.json) and replace both placeholder paths: your `data/processed` folder and the project you want to audit.

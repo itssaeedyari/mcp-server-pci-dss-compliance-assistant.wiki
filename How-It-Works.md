@@ -32,7 +32,7 @@ The build scripts turn your PDF into `data/processed/pci_dss_v4_0_1.json`, one r
 | `requirement_title`, `section_title` | The headings the control sits under |
 | `defined_approach_requirement` | The requirement text |
 | `customized_approach_objective`, `is_customized_approach_allowed` | The customized-approach objective, if the control allows that approach |
-| `effective_date_status` | `immediate`, or `post_march_2025` for the 46 controls that were future-dated until 31 March 2025 |
+| `effective_date_status` | `immediate`, or `post_march_2025` for the 46 controls in Requirements 1-12 that were future-dated until 31 March 2025 |
 | `applicability_notes`, `guidance` | Notes and guidance from the standard |
 | `testing_procedures` | Each procedure's ID, its action verb (Examine, Interview, Observe, Test) and text |
 | `related_requirements` | Other control IDs the text refers to |

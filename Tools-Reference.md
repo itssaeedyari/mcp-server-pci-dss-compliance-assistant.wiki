@@ -35,14 +35,14 @@ Lookup tools return text from **your local copy** of the standard. Scanner tools
 
 ### `get_post_march_2025_requirements`
 - **Parameters:** optional `requirement_number`.
-- **Returns:** the 46 controls that were best practice until 31 March 2025 and are mandatory now.
+- **Returns:** the 46 controls in Requirements 1-12 that were best practice until 31 March 2025 and are mandatory now.
 - **Example prompt:** *"What became mandatory in PCI DSS in 2025 for Requirement 8?"*
 
 ### `generate_saq_checklist`
 - **Parameters:** `saq_type` (`SAQ-A`, `SAQ-A-EP` or `SAQ-D`; "saq a-ep" works too); optional `requirement_number`.
 - **Returns:** a Markdown checklist with each control's frequency and effective date.
 - **Example prompt:** *"Generate an SAQ-A checklist for Requirement 6."*
-- **Note:** the SAQ mapping is approximate. Confirm it against the official SAQ and with your acquirer or QSA.
+- **Note:** the SAQ mapping is approximate. `SAQ-D` lists every control, including the 16 that apply only to service providers, which a merchant's SAQ D does not contain. Confirm it against the official SAQ and with your acquirer or QSA.
 
 ## Static checks
 
@@ -52,7 +52,7 @@ Lookup tools return text from **your local copy** of the standard. Scanner tools
 - **Example prompt:** *"Review this payment handler for PCI issues:"* followed by the code.
 
 ### `audit_infrastructure_config`
-- **Parameters:** `config_content`; `config_type`: `dockerfile`, `docker-compose`, `kubernetes`, `nginx` or `terraform`.
+- **Parameters:** `config_content`; `config_type`: `dockerfile`, `docker-compose`, `kubernetes`, `nginx` or `terraform` (AWS resources only; Azure and Google Cloud files get almost no findings).
 - **Checks:** root or privileged containers, host networking, exposed database and admin ports, weak TLS and ciphers, missing HSTS and security headers, public or unencrypted storage, open security groups, disabled audit logging, hardcoded secrets.
 - **Example prompt:** *"Is this nginx config OK for our checkout server?"* followed by the config.
 

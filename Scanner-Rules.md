@@ -21,7 +21,7 @@ Severities: **critical** means exposed cardholder data or keys, **high** a direc
 | AWS, GitHub, Stripe live, Slack or Google API key format | high | 8.6.2 |
 | Password inside a connection string (`scheme://user:password@host`) | high | 8.6.2 |
 | Default or well-known password (`admin`, `changeme`, `password`, ...) | high | 2.2.2 (related 8.6.2) |
-| SQL statement built with concatenation, f-strings, `.format`, `%`, template literals or `sprintf` | high | 6.2.4 |
+| SQL statement built with concatenation, f-strings, `.format`, `%`, template literals, C# interpolated strings, `String.Format` or `sprintf` | high | 6.2.4 |
 
 Values loaded from the environment or written as placeholders (`${VAR}`, `<your-token>`, `xxx`) are not reported.
 
@@ -64,7 +64,7 @@ Values loaded from the environment or written as placeholders (`${VAR}`, `<your-
 | Check | Severity | Requirement |
 |---|---|---|
 | `ssl_protocols` allows SSLv2, SSLv3, TLSv1 or TLSv1.1 | high | 4.2.1 |
-| `ssl_ciphers` allows RC4, DES/3DES, MD5, NULL, EXPORT or anonymous suites | high | 4.2.1 |
+| `ssl_ciphers` allows `ALL`, or RC4, DES/3DES, MD5, NULL, EXPORT, LOW or anonymous suites | high | 4.2.1 |
 | TLS in use but no `Strict-Transport-Security` header | medium | 4.2.1 |
 | Port 80 listener without a redirect to HTTPS | medium | 4.2.1 |
 | `server_tokens on`, or not set to `off` | low | 2.2.6 |
@@ -108,18 +108,26 @@ Values loaded from the environment or written as placeholders (`${VAR}`, `<your-
 | Files | Scanner |
 |---|---|
 | `Dockerfile*`, `*.dockerfile` | Dockerfile |
-| `docker-compose*.yml`, `compose*.yaml` | docker-compose |
+| `docker-compose.yml`, `compose.yaml` and variants such as `docker-compose.prod.yml` (`.yml` or `.yaml`) | docker-compose |
 | `*.tf` | Terraform |
 | `nginx.conf`, `*.nginx`, `*.conf` containing a `server { ... listen }` block | nginx |
 | `*.yaml` / `*.yml` with `apiVersion:` and `kind:` | Kubernetes |
 | `*.html`, `*.htm`, `*.jsx`, `*.tsx`, `*.vue` | Payment page (only analyzes a CSP the file declares) and code |
-| `*.py`, `*.js`, `*.ts`, `*.go`, `*.java`, `*.kt`, `*.php`, `*.rb`, `*.cs`, `*.json`, other YAML, `*.properties`, `*.ini`, `.env*` | Code |
+| `*.py`, `*.js`, `*.mjs`, `*.cjs`, `*.ts`, `*.go`, `*.java`, `*.kt`, `*.php`, `*.rb`, `*.cs`, `*.json`, other YAML, `*.properties`, `*.ini`, `.env*` | Code |
 
-All scanners also report card numbers and hardcoded secrets in any file they read.
+The code and infrastructure scanners also report card numbers and hardcoded secrets in any file they read. `audit_payment_page_html` on its own does not, but inside `audit_directory` HTML and frontend files also go through the code scanner, so they are checked too.
+
+### Limits and skips
+
+- At most `max_files` files are scanned (default 100, maximum 1,000). Files beyond that are counted as `max_files_reached`, and the result says `"truncated": true`.
+- Skipped files are counted by reason: over 500 KB (`too_large`), binary, meaning a NUL byte in the first 8 KB (`binary`), `empty`, `unreadable`, other file types (`unsupported_type`), and symlinked files (`symlink`, or `symlink_outside_root` when the link points outside the folder).
+- Never entered: symlinked folders, `.git`, `.hg`, `.svn`, `node_modules`, `.venv`, `venv`, `__pycache__`, `dist`, `build`, `.mypy_cache`, `.pytest_cache`, `.ruff_cache`, `.tox`, `.terraform`, `.idea`, and `data/raw` at the top of the scanned folder.
+- Refused: the filesystem root, your home folder itself, the exact paths `/etc`, `/usr`, `/var`, `/bin`, `/sbin`, `/lib`, `/lib64`, `/boot`, `/root`, `/home`, `/opt`, `/srv`, `/mnt` and `/media`, anything under `/proc`, `/sys`, `/dev` or `/run`, and Windows system folders. Subfolders such as `/var/www` can be scanned.
+- Findings are grouped by severity, requirement and description, with up to 10 occurrences per group. The groups do not include `related_requirement_ids`.
 
 ## Output safety
 
-- Card numbers are masked to first 6 / last 4 digits, and secret values found by the scanners are replaced with `****`.
-- Text quoted from your input (code lines, config values, URLs, file names) appears only in `evidence`, `location` and `file`, wrapped in `<scanned_artifact>` tags. Descriptions and remediation steps are fixed text.
+- Card numbers are masked to first 6 / last 4 digits. Secret values found by the scanners are replaced with `****`; well-known key formats (AWS, GitHub, Stripe, Slack, Google) keep their first 4 characters, such as `AKIA****`.
+- Text quoted from your input (code lines, config values, URLs, file names) is wrapped in `<scanned_artifact>` tags wherever it appears: `evidence`, `location`, `file`, `errors[].file`, and the payment page's `script_inventory[].src` and `csp.script_src`. Descriptions and remediation steps are fixed text.
 
 These are pattern-based heuristics: they miss issues and report false positives, so review every finding. To propose a new rule, open a [feature request](https://github.com/itssaeedyari/mcp-server-pci-dss-compliance-assistant/issues/new/choose).
