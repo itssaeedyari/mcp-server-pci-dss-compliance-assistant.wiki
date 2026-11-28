@@ -30,7 +30,7 @@ The standard is copyrighted. This repository never redistributes it or text take
 The server makes no network calls. Your MCP client, however, sends your prompts and the tool results to its AI model, like any other tool. Results have card numbers and secrets masked, but anything you paste into the chat yourself is sent as-is, so never paste real card data or secrets.
 
 **Which version of the standard does it cover?**
-PCI DSS v4.0.1, Requirements 1-12 (249 controls). Appendix A (A1-A3) is not included yet.
+PCI DSS v4.0.1, Requirements 1-12 (249 controls). Appendix A (A1-A3) is not included.
 
 **How reliable are the SAQ checklists?**
 Approximate. SAQ-D includes every control; SAQ-A uses a built-in list; SAQ-A-EP is mapped by requirement family. Confirm applicability against the official SAQ and with your acquirer.
@@ -42,4 +42,4 @@ They are pattern-based heuristics. They catch common mistakes quickly but miss i
 Its checks are language-agnostic patterns. The `language` parameter tailors the SQL-injection advice for Python, Java, JavaScript/TypeScript, Go, PHP, C# and Ruby.
 
 **Can I run the scanners in CI?**
-Not directly yet: they are exposed as MCP tools. SARIF output for GitHub code scanning is on the [roadmap](https://github.com/itssaeedyari/mcp-server-pci-dss-compliance-assistant#roadmap).
+Not directly yet: they are exposed as MCP tools. SARIF v2.1.0 output for GitHub code scanning is planned for v1.1 on the [roadmap](https://github.com/itssaeedyari/mcp-server-pci-dss-compliance-assistant#roadmap).
