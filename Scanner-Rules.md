@@ -1,0 +1,125 @@
+# Scanner Rules
+
+Every check the scanners run, with the severity and PCI DSS requirement it reports. Requirement IDs are listed without their text; use [`get_requirement_details`](Tools-Reference#get_requirement_details) to read a requirement from your local copy.
+
+Severities: **critical** means exposed cardholder data or keys, **high** a directly exploitable weakness, **medium** a hardening gap, **low** informational.
+
+## Code (`scan_code_snippet_for_pci`)
+
+| Check | Severity | Requirement |
+|---|---|---|
+| Card number (Luhn-valid, major card prefix) in code, data or a comment | critical | 3.4.1 (related 3.5.1) |
+| Well-known public test card number (e.g. 4111 1111 1111 1111) | low | 3.4.1 |
+| Magnetic-stripe track data pattern | critical | 3.3.1 |
+| CVV/PIN/track variable written to a log or storage | critical | 3.3.1 |
+| CVV/PIN/track variable handled (not logged) | medium | 3.3.2 (related 3.3.1) |
+| Card-number variable (`card_number`, `cardNumber`, `pan`, `ccNum`, ...) written to a log or console without masking, truncation, tokenization or hashing | high | 3.5.1 (related 3.4.1) |
+| MD5, SHA-1, DES, Triple DES, RC4 or ECB mode | high | 3.5.1 (related 3.5.1.1 for MD5/SHA-1); 4.2.1 when the line is about TLS/SSL |
+| Cryptographic key in source (`private_key`, `aes_key`, `secret_key`, ...) | critical | 3.6.1 |
+| Private key block (`-----BEGIN ... PRIVATE KEY-----`) | critical | 3.6.1 |
+| Hardcoded password, token or API key | high | 8.6.2 |
+| AWS, GitHub, Stripe live, Slack or Google API key format | high | 8.6.2 |
+| Password inside a connection string (`scheme://user:password@host`) | high | 8.6.2 |
+| Default or well-known password (`admin`, `changeme`, `password`, ...) | high | 2.2.2 (related 8.6.2) |
+| SQL statement built with concatenation, f-strings, `.format`, `%`, template literals or `sprintf` | high | 6.2.4 |
+
+Values loaded from the environment or written as placeholders (`${VAR}`, `<your-token>`, `xxx`) are not reported.
+
+## Dockerfile
+
+| Check | Severity | Requirement |
+|---|---|---|
+| No `USER` in the final build stage (runs as root) | high | 2.2.1 |
+| Final `USER` is root | high | 2.2.1 |
+| `EXPOSE` of a remote-admin port (SSH 22, Telnet 23, RDP 3389, Docker API 2375) | high | 2.2.5 |
+| `EXPOSE` of a database or cache port | medium | 1.3.1 |
+
+## docker-compose
+
+| Check | Severity | Requirement |
+|---|---|---|
+| `privileged: true` | high | 2.2.1 |
+| `network_mode: host` | high | 1.2.1 |
+| `user: root` | high | 2.2.1 |
+| No `user` set | medium | 2.2.1 |
+| `cap_add` with `ALL` or `SYS_ADMIN` | high | 2.2.1 |
+| Docker socket mounted | high | 2.2.1 |
+| Database, cache or admin port published on all interfaces (ports bound to 127.0.0.1 are fine) | high (admin) / medium (database) | 2.2.5 / 1.3.1 |
+
+## Kubernetes
+
+| Check | Severity | Requirement |
+|---|---|---|
+| `hostNetwork: true` | high | 1.2.1 |
+| `hostPID` or `hostIPC` | medium | 2.2.1 |
+| Privileged container | high | 2.2.1 |
+| `runAsUser: 0` | high | 2.2.1 |
+| `runAsNonRoot` not enforced | medium | 2.2.1 |
+| Capabilities `ALL` or `SYS_ADMIN` added | high | 2.2.1 |
+| Docker socket mounted via `hostPath` | high | 2.2.1 |
+| Database or admin port exposed by a `LoadBalancer` / `NodePort` Service or a `hostPort` | high (LoadBalancer, admin ports) / medium | 1.3.1 / 2.2.5 |
+
+## nginx
+
+| Check | Severity | Requirement |
+|---|---|---|
+| `ssl_protocols` allows SSLv2, SSLv3, TLSv1 or TLSv1.1 | high | 4.2.1 |
+| `ssl_ciphers` allows RC4, DES/3DES, MD5, NULL, EXPORT or anonymous suites | high | 4.2.1 |
+| TLS in use but no `Strict-Transport-Security` header | medium | 4.2.1 |
+| Port 80 listener without a redirect to HTTPS | medium | 4.2.1 |
+| `server_tokens on`, or not set to `off` | low | 2.2.6 |
+| `autoindex on` | medium | 2.2.6 |
+| No `Content-Security-Policy` header | medium | 6.2.4 (related 6.4.3) |
+| No `X-Content-Type-Options` or `X-Frame-Options` header | low | 6.2.4 |
+
+## Terraform (AWS)
+
+| Check | Severity | Requirement |
+|---|---|---|
+| Bucket ACL `public-read`, `public-read-write` or `authenticated-read` | high | 1.3.1 (related 7.2.1) |
+| S3 public access block setting turned off | high | 1.3.1 |
+| Resource policy allowing any principal (`*`) | high | 1.3.1 (related 7.2.1) |
+| Storage without encryption at rest (EBS, RDS, EFS, Redshift, ElastiCache) | high | 3.5.1 |
+| Database with `publicly_accessible = true` | high | 1.3.1 |
+| Security-group ingress from `0.0.0.0/0` or `::/0` to a database or admin port, or to all ports | high | 1.3.1 (related 1.2.1) |
+| CloudTrail `enable_logging = false` | high | 10.2.1 |
+| Other audit-logging settings set to `false` | medium | 10.2.1 |
+
+## Payment pages (`audit_payment_page_html`)
+
+| Check | Severity | Requirement |
+|---|---|---|
+| External script without Subresource Integrity | high | 6.4.3 |
+| Script loaded over plain HTTP | high | 6.4.3 (related 4.2.1) |
+| Integrity hash other than sha256/384/512 | medium | 6.4.3 |
+| SRI present but no `crossorigin` attribute | low | 6.4.3 |
+| No Content-Security-Policy | high | 6.4.3 (related 11.6.1) |
+| Report-only CSP only | medium | 6.4.3 |
+| CSP without `script-src` or `default-src` | high | 6.4.3 |
+| `script-src` allows `'unsafe-inline'` (low when a nonce or hash is also present) | high | 6.4.3 |
+| `script-src` allows `'unsafe-eval'` | high | 6.4.3 |
+| `script-src` allows `*`, `http:`, `https:`, `data:` or `blob:` | high | 6.4.3 |
+| No `report-uri` / `report-to` | low | 11.6.1 |
+
+## Whole projects (`audit_directory`)
+
+`audit_directory` sends each file to the matching scanner:
+
+| Files | Scanner |
+|---|---|
+| `Dockerfile*`, `*.dockerfile` | Dockerfile |
+| `docker-compose*.yml`, `compose*.yaml` | docker-compose |
+| `*.tf` | Terraform |
+| `nginx.conf`, `*.nginx`, `*.conf` containing a `server { ... listen }` block | nginx |
+| `*.yaml` / `*.yml` with `apiVersion:` and `kind:` | Kubernetes |
+| `*.html`, `*.htm`, `*.jsx`, `*.tsx`, `*.vue` | Payment page (only analyzes a CSP the file declares) and code |
+| `*.py`, `*.js`, `*.ts`, `*.go`, `*.java`, `*.kt`, `*.php`, `*.rb`, `*.cs`, `*.json`, other YAML, `*.properties`, `*.ini`, `.env*` | Code |
+
+All scanners also report card numbers and hardcoded secrets in any file they read.
+
+## Output safety
+
+- Card numbers are masked to first 6 / last 4 digits, and secret values found by the scanners are replaced with `****`.
+- Text quoted from your input (code lines, config values, URLs, file names) appears only in `evidence`, `location` and `file`, wrapped in `<scanned_artifact>` tags. Descriptions and remediation steps are fixed text.
+
+These are pattern-based heuristics: they miss issues and report false positives, so review every finding. To propose a new rule, open a [feature request](https://github.com/itssaeedyari/mcp-server-pci-dss-compliance-assistant/issues/new/choose).

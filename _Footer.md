@@ -1,0 +1,1 @@
+Independent community project, not affiliated with or endorsed by PCI Security Standards Council. A readiness aid, not a PCI DSS assessment. Code licensed under [Apache-2.0](https://github.com/itssaeedyari/mcp-server-pci-dss-compliance-assistant/blob/main/LICENSE).
