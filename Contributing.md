@@ -2,9 +2,21 @@
 
 Contributions are welcome: bug reports, new scanner rules, better requirement mappings and documentation fixes.
 
-- **Guide:** [CONTRIBUTING.md](https://github.com/itssaeedyari/mcp-server-pci-dss-compliance-assistant/blob/main/CONTRIBUTING.md) covers setup, the checks to run, how to add a scanner rule, and when to re-render the demo GIF.
+- **Guide:** [CONTRIBUTING.md](https://github.com/itssaeedyari/mcp-server-pci-dss-compliance-assistant/blob/develop/CONTRIBUTING.md) covers the workflow, setup, the checks to run, how to add a scanner rule, and when to re-render the demo GIF.
 - **Issues:** use the [Bug report or Feature / scanner rule request](https://github.com/itssaeedyari/mcp-server-pci-dss-compliance-assistant/issues/new/choose) forms.
 - **Pull requests:** the template includes the checklist your change must pass.
+
+## How a change gets in
+
+The project follows gitflow: `main` holds releases and `develop` collects new work. Both branches are protected, so every change goes in through a pull request that passes CI.
+
+1. Open an issue with one of the forms.
+2. Agree on the approach in the issue and wait for a maintainer to assign it to you.
+3. Fork the repository and branch from `develop`: `feature/<issue>-<short-name>` or `fix/<issue>-<short-name>`.
+4. Make the change, with tests, and run the checks below.
+5. Open a pull request into `develop` (never `main`) with `Closes #<issue>` in the description.
+6. Answer review comments with new commits on the same branch.
+7. A maintainer squash-merges it into `develop`. It reaches `main` with the next release.
 
 ## The one rule
 
