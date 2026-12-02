@@ -48,7 +48,7 @@ The extraction can be cross-checked against the PCI SSC Prioritized Approach wor
 `search_pci_controls` ranks controls two ways and fuses the rankings with Reciprocal Rank Fusion before applying filters:
 
 1. **BM25** over IDs, titles, requirement text, guidance, keywords and SAQ tags. Acronyms such as PAN, SAD, SRI, CSP, HSM, TLS, AES, MFA and WAF are expanded with the words the standard uses, at half weight so they never drown out your own terms.
-2. **Semantic similarity** with `sentence-transformers/all-MiniLM-L6-v2` (ONNX via `fastembed`, CPU only). Control embeddings are precomputed by `pci-dss-mcp-build` (from a clone, `scripts/build_embeddings.py`) and stored with the model next to the dataset; the server loads the model with downloads disabled.
+2. **Semantic similarity** with `sentence-transformers/all-MiniLM-L6-v2` (ONNX via `fastembed`, CPU only). Control embeddings are precomputed by `pci-dss-mcp-build` (from a clone, `scripts/build_embeddings.py`) and stored with the model next to the dataset; the server loads the model with downloads disabled. The builder gives everyone read access to the model folder, so the Docker image's non-root user can load it from a read-only mount.
 
 If the embeddings are missing, or stale because the dataset changed, search falls back to BM25 and reports `"search_mode": "lexical"`. The server is ready about 0.5 s after launch; the first semantic query loads the model (about 0.3 s), later ones take a few milliseconds.
 

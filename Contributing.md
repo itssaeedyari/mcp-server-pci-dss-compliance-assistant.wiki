@@ -39,3 +39,7 @@ uv run python scripts/preflight_check.py
 2. Map it to the most specific requirement ID, with secondary IDs in `related`. If an OWASP ASVS 5.0.0 requirement covers the same issue, add its ID in `asvs` (e.g. `asvs=["V1.2.4"]`).
 3. Add a test that triggers it and one that must not.
 4. Add the rule, with its ASVS ID, to the [Scanner Rules](Scanner-Rules) page.
+
+## Updating the demo GIF
+
+If a change alters what the README's quick tour shows (scanner findings, tool counts, setup commands), re-render `docs/demo.gif` with `uv run python scripts/make_demo_gif.py` and commit it. It needs your local dataset and embeddings and the DejaVu Sans Mono font. The tool results in it are real calls, and it shows only IDs, severities, counts and the project's own finding text.
