@@ -2,7 +2,7 @@
 
 All 11 tools are read-only. You don't need to call them by name: describe what you want and the assistant picks the tool. The example prompts below show the kind of request that triggers each one.
 
-Lookup tools return text from **your local copy** of the standard. Scanner tools return findings, each with a `severity`, a `pci_requirement_id`, an `issue_description` and a `remediation_step`. See [Scanner Rules](Scanner-Rules) for every check.
+Lookup tools return text from **your local copy** of the standard. Scanner tools return findings, each with a `severity`, a `pci_requirement_id`, an `issue_description` and a `remediation_step`, plus `asvs_requirement_ids` when an OWASP ASVS 5.0.0 requirement covers the same issue (see [Working with OWASP ASVS](Working-with-OWASP-ASVS)). See [Scanner Rules](Scanner-Rules) for every check.
 
 ## Looking up the standard
 
@@ -63,7 +63,7 @@ Lookup tools return text from **your local copy** of the standard. Scanner tools
 
 ### `audit_directory`
 - **Parameters:** `directory_path`; `max_files` (default 100, max 1,000).
-- **Returns:** a gap analysis for a whole project: findings grouped by severity and requirement, up to 10 occurrences per group, with relative file paths and line numbers, plus counts of scanned and skipped files.
+- **Returns:** a gap analysis for a whole project: findings grouped by severity and requirement, up to 10 occurrences per group, with relative file paths and line numbers, plus counts of scanned and skipped files and a summary by severity, PCI DSS requirement and ASVS requirement (`by_asvs_requirement`).
 - **Example prompt:** *"Check ~/code/my-shop for PCI DSS gaps and summarize the top risks."*
 - **Limits:** refuses filesystem roots, system folders and your home folder itself; never follows symlinks; skips `.git`, `node_modules`, `.venv`, build output, `data/raw`, binaries and files over 500 KB.
 
@@ -78,5 +78,5 @@ Lookup tools return text from **your local copy** of the standard. Scanner tools
 
 | Prompt | Arguments | What it sets up |
 |---|---|---|
-| `pci_code_review_prompt` | `code_or_diff`, `language` | Scan the code, confirm each finding against the requirement, review what the scanner cannot see, report a severity-ordered table |
+| `pci_code_review_prompt` | `code_or_diff`, `language` | Scan the code, confirm each finding against the requirement, review what the scanner cannot see, report a severity-ordered table. If the [OWASP ASVS security assistant](Working-with-OWASP-ASVS) is connected, also run its code scanner, merge findings on the same line and add an ASVS column |
 | `pci_architecture_audit_prompt` | `architecture_description` | Map the cardholder data flow and CDE, check segmentation (Req 1), stored data (Req 3) and transmission (Req 4), output a gap table |

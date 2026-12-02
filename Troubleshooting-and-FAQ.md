@@ -4,14 +4,16 @@
 
 | Symptom | Fix |
 |---|---|
-| `PCI DSS dataset not found` when the server starts | Build the dataset ([Installation](Installation) step 3), or point `PCI_DSS_DATA_PATH` at a dataset file. |
-| Preflight fails the `git check-ignore` checks | Clone with git: a ZIP download has no git metadata. |
-| `extract_pci.py` says the PDF is missing | The file must be named exactly `data/raw/PCI-DSS-v4_0_1.pdf`. |
-| Results show `"search_mode": "lexical"` | Run `uv run python scripts/build_embeddings.py`, again after every dataset rebuild. |
-| The client says the server failed to start | Use the full path to `uv` as `command`, and check the folder path in `args`. See [Connecting Clients](Connecting-Clients#tips). |
+| `PCI DSS dataset not found` when the server starts | Run `pci-dss-mcp-build` ([Installation](Installation#2-build-your-local-dataset) step 2), or point `PCI_DSS_DATA_PATH` at a dataset file. |
+| `pci-dss-mcp-build: error: missing build dependency` | Include the `[build]` extra: `uvx --from "mcp-server-pci-dss-compliance-assistant[build]" pci-dss-mcp-build ...` |
+| `uvx pci-dss-mcp` installs or runs something else | That name on PyPI belongs to an unrelated project. Use the full name: `uvx mcp-server-pci-dss-compliance-assistant`. |
+| Preflight fails the `git check-ignore` checks | From source, clone with git: a ZIP download has no git metadata. |
+| `pci-dss-mcp-build` says the PDF does not exist | Check the path you passed. From source, `extract_pci.py` needs the file named exactly `data/raw/PCI-DSS-v4_0_1.pdf`. |
+| Results show `"search_mode": "lexical"` | Rerun `pci-dss-mcp-build` without `--no-embeddings` (from source: `scripts/build_embeddings.py`, again after every dataset rebuild). |
+| The client says the server failed to start | Use the full path to `uvx` (or `uv`) as `command`. From source, check the folder path in `args`. See [Connecting Clients](Connecting-Clients#tips). |
 | The assistant answers from memory instead of using the tools | Add the standing instruction from [Connecting Clients](Connecting-Clients#tips). |
-| `uv run pci-dss-mcp` seems to hang | It is waiting for an MCP client on stdin. Use the MCP Inspector to try it by hand. |
-| Docker: `PCI_DSS_DATA_PATH is set to '/app/data/processed/...', but that file does not exist` | Mount your dataset folder: `-v /path/to/data/processed:/app/data/processed:ro`. |
+| The server seems to hang when run in a terminal | It is waiting for an MCP client on stdin. Use the [MCP Inspector](Connecting-Clients#testing-without-a-chat-app) to try it by hand. |
+| Docker: `PCI_DSS_DATA_PATH is set to '/app/data/processed/...', but that file does not exist` | Mount the folder `pci-dss-mcp-build` wrote to (or `data/processed` in a clone): `-v ~/.local/share/pci-dss-mcp:/app/data/processed:ro`. |
 | `audit_directory`: `directory_path does not exist or cannot be resolved` | Check the path. In Docker, pass the container path (`/workspace`), not the folder's path on your machine. |
 | `audit_directory` refuses a path | It does not scan the filesystem root, exact system paths (`/etc`, `/usr`, `/var`, ...) or your home folder itself; subfolders such as `/var/www` are fine. Point it at a project folder. |
 | `audit_directory` reports `truncated: true` | Raise `max_files` (up to 1,000) or audit subfolders separately. |
@@ -25,10 +27,10 @@ No. It is an independent community project, not affiliated with, endorsed or cer
 No. It helps developers and security teams with technical readiness. It is not an assessment, not legal or compliance advice, and no substitute for a QSA or SAQ/ROC validation.
 
 **Why do I have to download the PDF myself?**
-The standard is copyrighted. This repository never redistributes it or text taken from it, so each user builds the dataset from their own copy.
+The standard is copyrighted. This repository, the PyPI package and the Docker image never redistribute it or text taken from it, so each user builds the dataset from their own copy.
 
 **Does anything leave my machine?**
-The server makes no network calls. Your MCP client, however, sends your prompts and the tool results to its AI model, like any other tool. Results have card numbers and secrets masked, but anything you paste into the chat yourself is sent as-is, so never paste real card data or secrets.
+The server makes no network calls, and `pci-dss-mcp-build` parses your PDF locally; it downloads only the embedding model, once, unless you pass `--no-embeddings`. Your MCP client, however, sends your prompts and the tool results to its AI model, like any other tool. Results have card numbers and secrets masked, but anything you paste into the chat yourself is sent as-is, so never paste real card data or secrets.
 
 **Which version of the standard does it cover?**
 PCI DSS v4.0.1, Requirements 1-12 (249 controls). Appendix A (A1-A3) is not included.
@@ -43,4 +45,7 @@ They are pattern-based heuristics. They catch common mistakes quickly but miss i
 Its checks are language-agnostic patterns. The `language` parameter tailors the SQL-injection advice for Python, Java, JavaScript/TypeScript, Go, PHP, C# and Ruby.
 
 **Can I run the scanners in CI?**
-Not directly yet: they are exposed as MCP tools. SARIF v2.1.0 output for GitHub code scanning is planned for v1.1 on the [Roadmap](Roadmap).
+Not directly yet: they are exposed as MCP tools. SARIF v2.1.0 output for GitHub code scanning is planned; see the [Roadmap](Roadmap).
+
+**Does it cover application security beyond PCI DSS?**
+Its findings carry OWASP ASVS 5.0.0 requirement IDs. For checks such as deserialization, JWT verification or cookie flags, connect the companion OWASP ASVS security assistant; see [Working with OWASP ASVS](Working-with-OWASP-ASVS).

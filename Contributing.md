@@ -36,6 +36,6 @@ uv run python scripts/preflight_check.py
 ## Adding a scanner rule, in short
 
 1. Add the check in `src/pci_dss_mcp/scanners/` using `finding()`, with fixed description and remediation text. Values from the input go only in `evidence` or `location`.
-2. Map it to the most specific requirement ID, with secondary IDs in `related`.
+2. Map it to the most specific requirement ID, with secondary IDs in `related`. If an OWASP ASVS 5.0.0 requirement covers the same issue, add its ID in `asvs` (e.g. `asvs=["V1.2.4"]`).
 3. Add a test that triggers it and one that must not.
-4. Add the rule to the [Scanner Rules](Scanner-Rules) page.
+4. Add the rule, with its ASVS ID, to the [Scanner Rules](Scanner-Rules) page.

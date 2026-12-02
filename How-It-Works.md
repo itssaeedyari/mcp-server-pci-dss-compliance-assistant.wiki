@@ -4,11 +4,11 @@
 
 ```mermaid
 flowchart LR
-    subgraph build["Build once, on your machine"]
-        pdf["PCI DSS v4.0.1 PDF<br/>data/raw/"] --> extract["extract_pci.py"] --> enrich["enrich_pci.py"] --> validate["validate_dataset.py"]
+    subgraph build["Build once, on your machine: pci-dss-mcp-build"]
+        pdf["Your PCI DSS v4.0.1 PDF"] --> extract["extract"] --> enrich["enrich"] --> validate["validate"]
         xlsx["Prioritized Approach .xlsx"] -. cross-check .-> enrich
         validate --> dataset[("pci_dss_v4_0_1.json")]
-        dataset --> embed["build_embeddings.py<br/>(optional)"] --> vectors[("embeddings.npy<br/>+ local model")]
+        dataset --> embed["embeddings<br/>(optional)"] --> vectors[("embeddings.npy<br/>+ local model")]
     end
     subgraph server["pci-dss-mcp server: read-only, offline"]
         tools["server.py<br/>11 tools, 2 resources, 2 prompts"]
@@ -20,11 +20,14 @@ flowchart LR
     dataset --> loader
     vectors --> search
     client["MCP client"] <-- "stdio" --> tools
+    client <-. "stdio, optional" .-> asvssrv["OWASP ASVS security<br/>assistant (separate server)"]
 ```
+
+Nothing from the standard is in this repository or in the published package. The dataset, the embeddings and the model live in your user data folder (or under `data/` in a clone, which `.gitignore` keeps local), and the PDF stays wherever you saved it.
 
 ## The local dataset
 
-The build scripts turn your PDF into `data/processed/pci_dss_v4_0_1.json`, one record per control (249 for Requirements 1-12). The format is defined in [`data/processed/schema.json`](https://github.com/itssaeedyari/mcp-server-pci-dss-compliance-assistant/blob/main/data/processed/schema.json). Each record has:
+`pci-dss-mcp-build` turns your PDF into `pci_dss_v4_0_1.json` in your user data folder, one record per control (249 for Requirements 1-12). From a clone, the `scripts/` commands write the same file to `data/processed/`. The format is defined in [`src/pci_dss_build/schema.json`](https://github.com/itssaeedyari/mcp-server-pci-dss-compliance-assistant/blob/main/src/pci_dss_build/schema.json). Each record has:
 
 | Field | What it holds |
 |---|---|
@@ -38,14 +41,14 @@ The build scripts turn your PDF into `data/processed/pci_dss_v4_0_1.json`, one r
 | `related_requirements` | Other control IDs the text refers to |
 | `evidence_types`, `frequency`, `applicable_components`, `data_elements_in_scope`, `automation_potential`, `keywords`, `saq_applicability` | Classification added by keyword rules: useful for search and triage, but approximate |
 
-The extraction is checked against the PCI SSC Prioritized Approach workbook (all 249 IDs match), and `validate_dataset.py` checks the schema, duplicate IDs, completeness and leftover page headers or footers.
+The extraction can be cross-checked against the PCI SSC Prioritized Approach workbook (`--workbook`; all 249 IDs match), and the validation step checks the schema, duplicate IDs, completeness and leftover page headers or footers. The builder is a separate package (`pci_dss_build`, installed with the `[build]` extra) that the server never imports.
 
 ## Search
 
 `search_pci_controls` ranks controls two ways and fuses the rankings with Reciprocal Rank Fusion before applying filters:
 
 1. **BM25** over IDs, titles, requirement text, guidance, keywords and SAQ tags. Acronyms such as PAN, SAD, SRI, CSP, HSM, TLS, AES, MFA and WAF are expanded with the words the standard uses, at half weight so they never drown out your own terms.
-2. **Semantic similarity** with `sentence-transformers/all-MiniLM-L6-v2` (ONNX via `fastembed`, CPU only). Control embeddings are precomputed by `scripts/build_embeddings.py`; the server loads the model with downloads disabled.
+2. **Semantic similarity** with `sentence-transformers/all-MiniLM-L6-v2` (ONNX via `fastembed`, CPU only). Control embeddings are precomputed by `pci-dss-mcp-build` (from a clone, `scripts/build_embeddings.py`) and stored with the model next to the dataset; the server loads the model with downloads disabled.
 
 If the embeddings are missing, or stale because the dataset changed, search falls back to BM25 and reports `"search_mode": "lexical"`. The server is ready about 0.5 s after launch; the first semantic query loads the model (about 0.3 s), later ones take a few milliseconds.
 
@@ -62,5 +65,5 @@ If the embeddings are missing, or stale because the dataset changed, search fall
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `PCI_DSS_DATA_PATH` | `data/processed/pci_dss_v4_0_1.json` (Docker: `/app/data/processed/pci_dss_v4_0_1.json`) | Dataset file to load |
+| `PCI_DSS_DATA_PATH` | `data/processed/pci_dss_v4_0_1.json` in the current folder or a clone, else `pci_dss_v4_0_1.json` in your user data folder (Docker: `/app/data/processed/pci_dss_v4_0_1.json`) | Dataset file to load |
 | `PCI_MCP_AUDIT_LOG` | off | `1` turns on the audit log |
