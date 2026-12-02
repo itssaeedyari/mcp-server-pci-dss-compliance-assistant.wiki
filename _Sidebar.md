@@ -8,7 +8,6 @@
 - [Working with OWASP ASVS](Working-with-OWASP-ASVS)
 - [How It Works](How-It-Works)
 - [Troubleshooting and FAQ](Troubleshooting-and-FAQ)
-- [Roadmap](Roadmap)
 - [Contributing](Contributing)
 
 **Links**

@@ -45,7 +45,7 @@ They are pattern-based heuristics. They catch common mistakes quickly but miss i
 Its checks are language-agnostic patterns. The `language` parameter tailors the SQL-injection advice for Python, Java, JavaScript/TypeScript, Go, PHP, C# and Ruby.
 
 **Can I run the scanners in CI?**
-Not directly yet: they are exposed as MCP tools. SARIF v2.1.0 output for GitHub code scanning is planned; see the [Roadmap](Roadmap).
+Not directly: they are exposed as MCP tools.
 
 **Does it cover application security beyond PCI DSS?**
 Its findings carry OWASP ASVS 5.0.0 requirement IDs. For checks such as deserialization, JWT verification or cookie flags, connect the companion OWASP ASVS security assistant; see [Working with OWASP ASVS](Working-with-OWASP-ASVS).

@@ -2,7 +2,7 @@
 
 An independent, community-maintained [MCP](https://modelcontextprotocol.io) server that helps developers check code and configuration for **PCI DSS v4.0.1** readiness, and answers questions from a knowledge base **you build locally** from your own copy of the standard. It works with any MCP client, such as Claude Desktop, Cursor and VS Code.
 
-![Quick tour: install, build the local dataset, connect an MCP client, then ask questions and audit code](https://github.com/itssaeedyari/mcp-server-pci-dss-compliance-assistant/raw/main/docs/demo.gif)
+![Quick tour: build the local dataset with uvx, connect an MCP client, then ask questions and audit code](https://github.com/itssaeedyari/mcp-server-pci-dss-compliance-assistant/raw/main/docs/demo.gif)
 
 > **⚠️ Disclaimer & Legal Notice**
 >
@@ -22,7 +22,6 @@ An independent, community-maintained [MCP](https://modelcontextprotocol.io) serv
 | Use it together with the OWASP ASVS security assistant | [Working with OWASP ASVS](Working-with-OWASP-ASVS) |
 | Understand the architecture, search and security model | [How It Works](How-It-Works) |
 | Fix a problem or find a quick answer | [Troubleshooting and FAQ](Troubleshooting-and-FAQ) |
-| See what is planned next | [Roadmap](Roadmap) |
 | Report a bug, suggest a rule or send a pull request | [Contributing](Contributing) |
 
 ## At a glance
