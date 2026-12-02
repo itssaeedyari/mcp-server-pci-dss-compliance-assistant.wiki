@@ -14,6 +14,7 @@
 | The assistant answers from memory instead of using the tools | Add the standing instruction from [Connecting Clients](Connecting-Clients#tips). |
 | The server seems to hang when run in a terminal | It is waiting for an MCP client on stdin. Use the [MCP Inspector](Connecting-Clients#testing-without-a-chat-app) to try it by hand. |
 | Docker: `PCI_DSS_DATA_PATH is set to '/app/data/processed/...', but that file does not exist` | Mount the folder `pci-dss-mcp-build` wrote to (or `data/processed` in a clone): `-v ~/.local/share/pci-dss-mcp:/app/data/processed:ro`. |
+| Docker logs `Ignoring corrupted tree cache file ... Permission denied` | Harmless, but the dataset folder was built with v1.1.0, which left one model cache file unreadable for the container's user. Run `chmod -R a+rX` on the folder, or rerun `pci-dss-mcp-build` (v1.1.1 or later). |
 | `audit_directory`: `directory_path does not exist or cannot be resolved` | Check the path. In Docker, pass the container path (`/workspace`), not the folder's path on your machine. |
 | `audit_directory` refuses a path | It does not scan the filesystem root, exact system paths (`/etc`, `/usr`, `/var`, ...) or your home folder itself; subfolders such as `/var/www` are fine. Point it at a project folder. |
 | `audit_directory` reports `truncated: true` | Raise `max_files` (up to 1,000) or audit subfolders separately. |
