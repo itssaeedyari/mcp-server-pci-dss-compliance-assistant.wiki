@@ -67,6 +67,75 @@ Lookup tools return text from **your local copy** of the standard. Scanner tools
 - **Example prompt:** *"Check ~/code/my-shop for PCI DSS gaps and summarize the top risks."*
 - **Limits:** refuses filesystem roots, system folders and your home folder itself; never follows symlinks; skips `.git`, `node_modules`, `.venv`, build output, `data/raw`, binaries and files over 500 KB.
 
+## Example output
+
+Text from the standard comes from your local copy and is shown here as `<...>`.
+
+`search_pci_controls`:
+
+```json
+{
+  "query": "How do I protect cardholder data in browser scripts?",
+  "search_mode": "hybrid",
+  "count": 3,
+  "results": [
+    {"id": "6.4.3", "section_title": "<...>", "requirement": "<...>", "frequency": "Continuous",
+     "effective_date_status": "post_march_2025", "score": 0.0328},
+    {"id": "11.6.1", "...": "..."},
+    {"id": "2.2.4", "...": "..."}
+  ]
+}
+```
+
+A scanner finding, with masked evidence:
+
+```json
+{
+  "severity": "critical",
+  "pci_requirement_id": "3.5.1",
+  "issue_description": "Unmasked PAN found in code, data or a comment.",
+  "remediation_step": "Remove the PAN. Never hardcode or log full PANs; ...",
+  "related_requirement_ids": ["3.4.1"],
+  "asvs_requirement_ids": ["V14.2.4"],
+  "line": 3,
+  "evidence": "<scanned_artifact>card = \"453914******6467\"</scanned_artifact>"
+}
+```
+
+`audit_directory` returns one group per issue, with up to 10 occurrences each (sample from a small test project):
+
+```json
+{
+  "scanner": "repository",
+  "root": "/workspace",
+  "files": {"scanned": 9, "skipped": {"unsupported_type": 1}, "truncated": false, "with_findings": 8},
+  "summary": {
+    "total": 15,
+    "by_severity": {"critical": 1, "high": 9, "medium": 2, "low": 3},
+    "by_requirement": {"1.3.1": 1, "2.2.1": 3, "2.2.4": 1, "2.2.6": 1, "3.5.1": 1, "4.2.1": 2, "6.2.4": 4,
+                       "6.4.3": 1, "8.6.2": 1},
+    "by_asvs_requirement": {"V14.2.4": 1, "...": "..."}
+  },
+  "gap_analysis": [
+    {
+      "severity": "critical",
+      "pci_requirement_id": "3.5.1",
+      "related_requirement_ids": ["3.4.1"],
+      "asvs_requirement_ids": ["V14.2.4"],
+      "issue_description": "Unmasked PAN found in code, data or a comment.",
+      "remediation_step": "Remove the PAN. Never hardcode or log full PANs; ...",
+      "occurrence_count": 1,
+      "occurrences": [
+        {"file": "<scanned_artifact>app/payments.py</scanned_artifact>", "line": 1,
+         "evidence": "<scanned_artifact>card = \"453201******0366\"</scanned_artifact>"}
+      ]
+    }
+  ],
+  "errors": [],
+  "note": "..."
+}
+```
+
 ## Resources
 
 | URI | Content |
