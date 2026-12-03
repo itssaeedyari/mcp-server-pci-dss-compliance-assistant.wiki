@@ -12,7 +12,7 @@ flowchart LR
     end
     subgraph server["pci-dss-mcp server: read-only, offline"]
         tools["server.py<br/>11 tools, 2 resources, 2 prompts"]
-        loader["data_loader.py"] --> search["search_engine.py<br/>BM25 + embeddings, RRF"]
+        loader["data_loader.py"] --> search["search_engine.py<br/>BM25 + embeddings,<br/>one score from 0 to 1"]
         tools --> loader
         tools --> scanners["scanners/<br/>code, infra, payment page,<br/>repository"]
         tools --> security["security.py<br/>input caps, masking,<br/>untrusted tags, audit log"]
@@ -31,7 +31,7 @@ Nothing from the standard is in this repository or in the published package. The
 
 | Field | What it holds |
 |---|---|
-| `id`, `parent_id`, `requirement_number` | The control ID (e.g. `6.4.3`, `9.5.1.2.1` or `A1.1.1`), its parent (`6.4`) and principal requirement (`6`; null for Appendix A controls) |
+| `id`, `parent_id`, `requirement_number` | The control ID (e.g. `6.4.3`, `9.5.1.2.1` or `A1.1.1`), its parent (`6.4`) and principal requirement (`6`; null for Appendix A controls). The file holds short IDs; the server adds the `PCI-DSS-4.0.1:` prefix when it loads the file, so tool results carry canonical IDs such as `PCI-DSS-4.0.1:6.4.3` |
 | `requirement_title`, `section_title` | The headings the control sits under |
 | `defined_approach_requirement` | The requirement text |
 | `customized_approach_objective`, `is_customized_approach_allowed` | The customized-approach objective, if the control allows that approach |
@@ -49,12 +49,18 @@ The extraction can also be cross-checked against the PCI SSC Prioritized Approac
 
 ## Search
 
-`search_pci_controls` ranks controls two ways and fuses the rankings with Reciprocal Rank Fusion before applying filters:
+`search_pci_controls` scores controls two ways and combines the two into one score from 0 to 1, before applying filters:
 
 1. **BM25** over IDs, titles, requirement text, guidance, keywords and SAQ tags. Acronyms such as PAN, SAD, SRI, CSP, HSM, TLS, AES, MFA and WAF are expanded with the words the standard uses, at half weight so they never drown out your own terms.
 2. **Semantic similarity** with `sentence-transformers/all-MiniLM-L6-v2` (ONNX via `fastembed`, CPU only). Control embeddings are precomputed by `pci-dss-mcp-build` (from a clone, `scripts/build_embeddings.py`) and stored with the model next to the dataset; the server loads the model with downloads disabled. The builder gives everyone read access to the model folder, so the Docker image's non-root user can load it from a read-only mount.
 
-If the embeddings are missing, or stale because the dataset changed, search falls back to BM25 and reports `"search_mode": "lexical"`. The server is ready about 0.5 s after launch; the first semantic query loads the model (about 0.3 s), later ones take a few milliseconds.
+The keyword score of a control is its BM25 score divided by the best BM25 score for the query. With embeddings, the score is 0.45 of that plus 0.55 of the cosine similarity. Matches that score under 0.45 are left out, so a query about something the standard does not cover returns no matches. An empty query returns none.
+
+Requirement IDs in a query are looked up, not ranked. An ID alone, a canonical ID, or an ID after "Req", "Requirement" or "Control" returns exactly that control with score 1.0. A bare number inside a sentence may be a version number, so its control comes first with score 1.0 and the ranked matches follow. A section ID such as `6.4` is ranked, with the controls under it first.
+
+If the embeddings are missing, or stale because the dataset changed, search falls back to BM25. Results do not say which mode ran: the server's first line on stderr says `search: hybrid` or `search: lexical`. The server loads the embedding model when it starts, so it is ready about 0.8 s after launch (about 0.5 s without embeddings) and every search, the first one too, takes a few milliseconds. The results of the last 512 different searches are kept in memory, so a repeated search is answered at once.
+
+`benchmark_mcp.py` in the repository root measures the latency, result size and ID form of the search and the code scanner: `uv run python benchmark_mcp.py`.
 
 ## Security model
 

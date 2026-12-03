@@ -1,8 +1,10 @@
 # Scanner Rules
 
-Every check the scanners run, with the severity, the PCI DSS requirement it reports and, in `asvs_requirement_ids`, the OWASP ASVS 5.0.0 requirement that covers the same issue (— means none). Requirement IDs are listed without their text; use [`get_requirement_details`](Tools-Reference#get_requirement_details) to read a PCI DSS requirement from your local copy, and the companion [OWASP ASVS security assistant](Working-with-OWASP-ASVS) to read an ASVS one.
+Every check the scanners run, with the severity, the PCI DSS requirement it reports and, in `asvs` (`asvs_requirement_ids` with `detail=true`), the OWASP ASVS 5.0.0 requirement that covers the same issue (— means none). Requirement IDs are listed without their text; use [`get_requirement_details`](Tools-Reference#get_requirement_details) to read a PCI DSS requirement from your local copy, and the companion [OWASP ASVS security assistant](Working-with-OWASP-ASVS) to read an ASVS one.
 
-Severities: **critical** means exposed cardholder data or keys, **high** a directly exploitable weakness, **medium** a hardening gap, **low** informational.
+The tables list IDs in short form. Results carry the canonical form: `PCI-DSS-4.0.1:3.5.1`, `ASVS-5.0.0:V14.2.4`.
+
+Severities: **critical** means exposed cardholder data or keys, **high** a directly exploitable weakness, **medium** a hardening gap, **low** informational. By default a finding has only `line`, `id` and `asvs`, findings come most severe first, and findings that are equal in these three fields are merged. The severity, the description, the fix, the related requirements (`related_requirement_ids`) and the evidence are in the full report: pass `detail=true`.
 
 ## Code (`scan_code_snippet_for_pci`)
 
@@ -120,15 +122,17 @@ The code and infrastructure scanners also report card numbers and hardcoded secr
 
 ### Limits and skips
 
-- At most `max_files` files are scanned (default 100, maximum 1,000). Files beyond that are counted as `max_files_reached`, and the result says `"truncated": true`.
-- Skipped files are counted by reason: over 500 KB (`too_large`), binary, meaning a NUL byte in the first 8 KB (`binary`), `empty`, `unreadable`, other file types (`unsupported_type`), and symlinked files (`symlink`, or `symlink_outside_root` when the link points outside the folder).
+- At most `max_files` files are scanned (default 100, maximum 1,000). When there are more, the result says `"truncated": true`, and the full report (`detail=true`) counts the files beyond the limit as `max_files_reached`.
+- The full report counts skipped files by reason: over 500 KB (`too_large`), binary, meaning a NUL byte in the first 8 KB (`binary`), `empty`, `unreadable`, other file types (`unsupported_type`), and symlinked files (`symlink`, or `symlink_outside_root` when the link points outside the folder).
 - Never entered: symlinked folders, `.git`, `.hg`, `.svn`, `node_modules`, `.venv`, `venv`, `__pycache__`, `dist`, `build`, `.mypy_cache`, `.pytest_cache`, `.ruff_cache`, `.tox`, `.terraform`, `.idea`, and `data/raw` at the top of the scanned folder.
 - Refused: the filesystem root, your home folder itself, the exact paths `/etc`, `/usr`, `/var`, `/bin`, `/sbin`, `/lib`, `/lib64`, `/boot`, `/root`, `/home`, `/opt`, `/srv`, `/mnt` and `/media`, anything under `/proc`, `/sys`, `/dev` or `/run`, and Windows system folders. Subfolders such as `/var/www` can be scanned.
-- Findings are grouped by severity, requirement and description, with up to 10 occurrences per group. Each group keeps the finding's `related_requirement_ids` and `asvs_requirement_ids`, and the summary counts findings `by_requirement` and `by_asvs_requirement`.
+- By default the result has one entry per requirement: its `id`, the ASVS IDs in `asvs`, a `count` and, in `at`, up to 10 places (`file` and `line`).
+- In the full report, findings are grouped by severity, requirement and description, with up to 10 occurrences per group. Each group keeps the finding's `related_requirement_ids` and `asvs_requirement_ids`, and the summary counts findings `by_requirement` and `by_asvs_requirement`.
 
 ## Output safety
 
 - Card numbers are masked to first 6 / last 4 digits. Secret values found by the scanners are replaced with `****`; well-known key formats (AWS, GitHub, Stripe, Slack, Google) keep their first 4 characters, such as `AKIA****`.
+- The default results quote nothing from your input, except the file paths in `audit_directory` (`at[].file`).
 - Text quoted from your input (code lines, config values, URLs, file names) is wrapped in `<scanned_artifact>` tags wherever it appears: `evidence`, `location`, `file`, `errors[].file`, and the payment page's `script_inventory[].src` and `csp.script_src`. Descriptions and remediation steps are fixed text.
 
 These are pattern-based heuristics: they miss issues and report false positives, so review every finding. To propose a new rule, open a [feature request](https://github.com/itssaeedyari/mcp-server-pci-dss-compliance-assistant/issues/new/choose).

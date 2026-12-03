@@ -59,8 +59,8 @@ Run in a terminal, the server just waits for a client on stdin (Ctrl+C to stop).
 
 ## Updating
 
-- **New version of this project:** put `mcp-server-pci-dss-compliance-assistant@latest` in your client's `args` to get each release when the client starts, or pin a version such as `@1.2.0` and change it when you upgrade. You do not need to rebuild the dataset unless the release notes say so.
-- **New PDF:** rerun `pci-dss-mcp-build`. If search reports `"search_mode": "lexical"` afterwards, rerun it without `--no-embeddings`.
+- **New version of this project:** put `mcp-server-pci-dss-compliance-assistant@latest` in your client's `args` to get each release when the client starts, or pin a version such as `@2.0.0` and change it when you upgrade. You do not need to rebuild the dataset unless the release notes say so. v2.0.0 loads a dataset built by v1.2.0 as it is. It changes what the tools return: if your code or prompts read tool results, see "Upgrading" in the [changelog](https://github.com/itssaeedyari/mcp-server-pci-dss-compliance-assistant/blob/main/CHANGELOG.md).
+- **New PDF:** rerun `pci-dss-mcp-build`. If the server's first line on stderr says `search: lexical` afterwards, rerun it without `--no-embeddings`.
 
 ## Docker
 
@@ -73,7 +73,7 @@ docker run -i --rm --network none --read-only --tmpfs /tmp --cap-drop ALL --secu
   ghcr.io/itssaeedyari/mcp-server-pci-dss-compliance-assistant:latest
 ```
 
-Use your platform's data folder from step 2, and pin a version tag such as `:1.2.0` instead of `:latest` if you prefer. The container runs as the non-root user `appuser`, needs no network (search loads the embedding model from the mounted folder), and reads your dataset and project from read-only mounts. Ask for `audit_directory` on `/workspace` to scan the mounted project.
+Use your platform's data folder from step 2, and pin a version tag such as `:2.0.0` instead of `:latest` if you prefer. The container runs as the non-root user `appuser`, needs no network (search loads the embedding model from the mounted folder), and reads your dataset and project from read-only mounts. Ask for `audit_directory` on `/workspace` to scan the mounted project.
 
 ## Install from source
 
