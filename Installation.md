@@ -20,6 +20,8 @@ uvx --from "mcp-server-pci-dss-compliance-assistant[build]" pci-dss-mcp-build ~/
 
 This takes about a minute. It parses the PDF on your machine, validates the result, builds the search embeddings and writes everything to your user data folder, where the server looks for it. Nothing is uploaded.
 
+No AI model reads the PDF: a fixed parser with pinned library versions does, so the result does not depend on your assistant or model. After parsing, the build reads the PDF again with a second library and checks that every text field is in it word for word, that no table text was left out, and that every printed requirement and testing-procedure ID was extracted. If any of these fails, it stops with an error and writes no dataset; a dataset that is already there stays as it was. It accepts only PCI DSS v4.0.1 and refuses any other PDF.
+
 | OS | User data folder |
 |---|---|
 | Linux | `~/.local/share/pci-dss-mcp` (or `$XDG_DATA_HOME/pci-dss-mcp`) |
@@ -36,15 +38,16 @@ Expected output, shortened:
 
 ```
 1/4 Extracting controls from .../PCI-DSS-v4_0_1.pdf
-Extracted 249 controls from pages 42-337 -> .../pci_dss_v4_0_1.extracted.json
+Extracted 280 controls from pages 42-372 -> .../pci_dss_v4_0_1.extracted.json
+Verified against the PDF: 1451/1451 text fields word for word, 0 place(s) with PDF text in no field, 680/680 printed IDs extracted
 2/4 Enriching
 3/4 Validating
-[PASS] .../pci_dss_v4_0_1.json: 249 records, 0 error(s)
+[PASS] .../pci_dss_v4_0_1.json: 280 records, 0 error(s)
 4/4 Building embeddings for semantic search
 Dataset ready: .../pci_dss_v4_0_1.json
 ```
 
-One parsing warning about a table continued on page 169 is expected. `extraction_report.md` in the same folder lists controls per requirement, the workbook cross-check and any warnings.
+Two parsing warnings are expected: one about a table continued on page 169, and one about a testing procedure of A2.1.1 that names no action verb. `extraction_report.md` in the same folder lists controls per requirement, the workbook cross-check, the result of the check against the PDF ("Source fidelity") and any warnings.
 
 Always use the full package name with `uvx`: the short name `pci-dss-mcp` on PyPI belongs to an unrelated project.
 
@@ -56,7 +59,7 @@ Run in a terminal, the server just waits for a client on stdin (Ctrl+C to stop).
 
 ## Updating
 
-- **New version of this project:** put `mcp-server-pci-dss-compliance-assistant@latest` in your client's `args` to get each release when the client starts, or pin a version such as `@1.1.2` and change it when you upgrade. You do not need to rebuild the dataset unless the release notes say so.
+- **New version of this project:** put `mcp-server-pci-dss-compliance-assistant@latest` in your client's `args` to get each release when the client starts, or pin a version such as `@1.2.0` and change it when you upgrade. You do not need to rebuild the dataset unless the release notes say so.
 - **New PDF:** rerun `pci-dss-mcp-build`. If search reports `"search_mode": "lexical"` afterwards, rerun it without `--no-embeddings`.
 
 ## Docker
@@ -70,7 +73,7 @@ docker run -i --rm --network none --read-only --tmpfs /tmp --cap-drop ALL --secu
   ghcr.io/itssaeedyari/mcp-server-pci-dss-compliance-assistant:latest
 ```
 
-Use your platform's data folder from step 2, and pin a version tag such as `:1.1.2` instead of `:latest` if you prefer. The container runs as the non-root user `appuser`, needs no network (search loads the embedding model from the mounted folder), and reads your dataset and project from read-only mounts. Ask for `audit_directory` on `/workspace` to scan the mounted project.
+Use your platform's data folder from step 2, and pin a version tag such as `:1.2.0` instead of `:latest` if you prefer. The container runs as the non-root user `appuser`, needs no network (search loads the embedding model from the mounted folder), and reads your dataset and project from read-only mounts. Ask for `audit_directory` on `/workspace` to scan the mounted project.
 
 ## Install from source
 
@@ -89,7 +92,7 @@ uv run python scripts/preflight_check.py
 uv run python scripts/preflight_check.py
 
 # 4. Build your local dataset in data/processed/ (about 20 seconds)
-uv run python scripts/extract_pci.py       # parse the Requirement 1-12 tables from the PDF
+uv run python scripts/extract_pci.py       # parse the Requirement 1-12 and Appendix A1-A3 tables, and check the result against the PDF
 uv run python scripts/enrich_pci.py        # add metadata, cross-check the workbook, write data/processed/extraction_report.md
 uv run python scripts/validate_dataset.py  # check the result against the dataset schema
 

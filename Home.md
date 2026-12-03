@@ -27,7 +27,7 @@ An independent, community-maintained [MCP](https://modelcontextprotocol.io) serv
 ## At a glance
 
 - **11 read-only tools**: requirement lookup and hybrid search, audit-evidence guides, periodic tasks, SAQ checklists, and static checks for code, infrastructure config, payment pages and whole project folders.
-- **249 controls** from PCI DSS v4.0.1 Requirements 1-12, extracted on your machine with `pci-dss-mcp-build`. Nothing from the standard is stored in this repository, the PyPI package or the Docker image.
+- **280 controls** from PCI DSS v4.0.1, Requirements 1-12 and Appendix A1-A3, extracted on your machine with `pci-dss-mcp-build`. The build checks every text field against your PDF. Nothing from the standard is stored in this repository, the PyPI package or the Docker image.
 - **Offline and read-only**: no network calls, no file writes. Card numbers and secrets are masked in every result.
 - **Install with `uvx`** from [PyPI](https://pypi.org/project/mcp-server-pci-dss-compliance-assistant/), or run the [Docker image](https://github.com/itssaeedyari/mcp-server-pci-dss-compliance-assistant/pkgs/container/mcp-server-pci-dss-compliance-assistant). Also listed in the [MCP Registry](https://registry.modelcontextprotocol.io/) as `io.github.itssaeedyari/mcp-server-pci-dss-compliance-assistant`.
 - **Works with OWASP ASVS**: findings carry ASVS 5.0.0 requirement IDs, and with the companion [OWASP ASVS security assistant](https://github.com/itssaeedyari/mcp-server-asvs-security-assistant) connected the two servers work as one.

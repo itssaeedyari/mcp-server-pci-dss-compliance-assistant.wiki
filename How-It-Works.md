@@ -27,21 +27,25 @@ Nothing from the standard is in this repository or in the published package. The
 
 ## The local dataset
 
-`pci-dss-mcp-build` turns your PDF into `pci_dss_v4_0_1.json` in your user data folder, one record per control (249 for Requirements 1-12). From a clone, the `scripts/` commands write the same file to `data/processed/`. The format is defined in [`src/pci_dss_build/schema.json`](https://github.com/itssaeedyari/mcp-server-pci-dss-compliance-assistant/blob/main/src/pci_dss_build/schema.json). Each record has:
+`pci-dss-mcp-build` turns your PDF into `pci_dss_v4_0_1.json` in your user data folder, one record per control (280: 250 in Requirements 1-12 and 30 in Appendix A1-A3). From a clone, the `scripts/` commands write the same file to `data/processed/`. The format is defined in [`src/pci_dss_build/schema.json`](https://github.com/itssaeedyari/mcp-server-pci-dss-compliance-assistant/blob/main/src/pci_dss_build/schema.json). Each record has:
 
 | Field | What it holds |
 |---|---|
-| `id`, `parent_id`, `requirement_number` | The control ID (e.g. `6.4.3`), its parent (`6.4`) and principal requirement (`6`) |
+| `id`, `parent_id`, `requirement_number` | The control ID (e.g. `6.4.3`, `9.5.1.2.1` or `A1.1.1`), its parent (`6.4`) and principal requirement (`6`; null for Appendix A controls) |
 | `requirement_title`, `section_title` | The headings the control sits under |
 | `defined_approach_requirement` | The requirement text |
 | `customized_approach_objective`, `is_customized_approach_allowed` | The customized-approach objective, if the control allows that approach |
-| `effective_date_status` | `immediate`, or `post_march_2025` for the 46 controls in Requirements 1-12 that were future-dated until 31 March 2025 |
+| `effective_date_status` | `immediate`, or `post_march_2025` for the 51 controls that were future-dated until 31 March 2025 (47 in Requirements 1-12, 4 in Appendix A) |
 | `applicability_notes`, `guidance` | Notes and guidance from the standard |
 | `testing_procedures` | Each procedure's ID, its action verb (Examine, Interview, Observe, Test) and text |
 | `related_requirements` | Other control IDs the text refers to |
-| `evidence_types`, `frequency`, `applicable_components`, `data_elements_in_scope`, `automation_potential`, `keywords`, `saq_applicability` | Classification added by keyword rules: useful for search and triage, but approximate |
+| `evidence_types`, `frequency`, `applicable_components`, `data_elements_in_scope`, `automation_potential`, `keywords`, `saq_applicability` | Estimates added by keyword rules: useful for search and triage, but approximate and not part of the standard. Tool results return them under a `derived` key with a note that says so. Appendix A3 controls map to no SAQ, so their `saq_applicability` is empty. |
 
-The extraction can be cross-checked against the PCI SSC Prioritized Approach workbook (`--workbook`; all 249 IDs match), and the validation step checks the schema, duplicate IDs, completeness and leftover page headers or footers. The builder is a separate package (`pci_dss_build`, installed with the `[build]` extra) that the server never imports.
+No AI model takes part in the build. A fixed parser reads the PDF, with the two PDF libraries pinned to exact versions in the `[build]` extra, so every user's build runs the same parser. It accepts only PCI DSS v4.0.1.
+
+After parsing, the builder reads the PDF again with the second library and checks three things: every text field appears word for word in its PDF column and in document order, no table text was left out, and every requirement and testing-procedure ID printed in the PDF was extracted. The result is in the "Source fidelity" section of `extraction_report.md`. If any check fails, the build stops with an error and writes no dataset.
+
+The extraction can also be cross-checked against the PCI SSC Prioritized Approach workbook (`--workbook`; all 260 IDs in Requirements 1-12, A1 and A2 match, and the workbook has no A3), and the validation step checks the schema, duplicate IDs, completeness and leftover page headers or footers. The builder is a separate package (`pci_dss_build`, installed with the `[build]` extra) that the server never imports.
 
 ## Search
 

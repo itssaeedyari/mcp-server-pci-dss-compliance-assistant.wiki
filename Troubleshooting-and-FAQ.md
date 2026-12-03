@@ -8,6 +8,8 @@
 | `pci-dss-mcp-build: error: missing build dependency` | Include the `[build]` extra: `uvx --from "mcp-server-pci-dss-compliance-assistant[build]" pci-dss-mcp-build ...` |
 | `uvx pci-dss-mcp` installs or runs something else | That name on PyPI belongs to an unrelated project. Use the full name: `uvx mcp-server-pci-dss-compliance-assistant`. |
 | Preflight fails the `git check-ignore` checks | From source, clone with git: a ZIP download has no git metadata. |
+| `pci-dss-mcp-build` says the PDF `is not PCI DSS v4.0.1` | The builder reads only PCI DSS v4.0.1, "Requirements and Testing Procedures". Download that PDF from the PCI SSC Document Library: other editions and other documents are refused. |
+| `The extracted text does not match the PDF, so no dataset was written` | The build's check against the PDF failed, so it wrote nothing and left any existing dataset as it was. Check that the file is the official v4.0.1 PDF. If it is, look under "Source fidelity" and "Parsing warnings" in `extraction_report.md` and open an issue with the control IDs listed there, without any text from the standard. |
 | `pci-dss-mcp-build` says the PDF does not exist | Check the path you passed. From source, `extract_pci.py` needs the file named exactly `data/raw/PCI-DSS-v4_0_1.pdf`. |
 | Results show `"search_mode": "lexical"` | Rerun `pci-dss-mcp-build` without `--no-embeddings` (from source: `scripts/build_embeddings.py`, again after every dataset rebuild). |
 | The client says the server failed to start | Use the full path to `uvx` (or `uv`) as `command`. From source, check the folder path in `args`. See [Connecting Clients](Connecting-Clients#tips). |
@@ -34,10 +36,16 @@ The standard is copyrighted. This repository, the PyPI package and the Docker im
 The server makes no network calls, and `pci-dss-mcp-build` parses your PDF locally; it downloads only the embedding model, once, unless you pass `--no-embeddings`. Your MCP client, however, sends your prompts and the tool results to its AI model, like any other tool. Results have card numbers and secrets masked, but anything you paste into the chat yourself is sent as-is, so never paste real card data or secrets.
 
 **Which version of the standard does it cover?**
-PCI DSS v4.0.1, Requirements 1-12 (249 controls). Appendix A (A1-A3) is not included.
+PCI DSS v4.0.1: Requirements 1-12 and Appendix A1-A3, 280 controls. A dataset built before v1.2.0 has only the 249 controls it found in Requirements 1-12; rerun `pci-dss-mcp-build` to get the rest.
+
+**Does the dataset depend on my assistant or AI model?**
+No. No AI model reads the PDF. A fixed parser with pinned library versions does, and the build then checks every text field against the PDF with a second library. If they differ, it writes no dataset.
+
+**Which values come from the standard, and which from the tool?**
+Requirement text, customized approach objectives, applicability notes, testing procedures and guidance come from your PDF. Frequency, evidence types, components, data elements, automation potential, keywords and the SAQ mapping are the tool's estimates from keyword rules. Tool results return them under a `derived` key so they are not mistaken for PCI DSS requirements.
 
 **How reliable are the SAQ checklists?**
-Approximate. SAQ-D includes every control, including the 16 that apply only to service providers, which a merchant's SAQ D does not contain; SAQ-A uses a built-in list; SAQ-A-EP is mapped by requirement family. Confirm applicability against the official SAQ and with your acquirer.
+Approximate. SAQ-D includes every control outside Appendix A3, including the 18 that apply only to service providers, which a merchant's SAQ D does not contain; SAQ-A uses a built-in list; SAQ-A-EP is mapped by requirement family. Confirm applicability against the official SAQ and with your acquirer.
 
 **How reliable are the scanners?**
 They are pattern-based heuristics. They catch common mistakes quickly but miss issues and report false positives, so review every finding. See [Scanner Rules](Scanner-Rules) for exactly what they check.

@@ -2,18 +2,18 @@
 
 All 11 tools are read-only. You don't need to call them by name: describe what you want and the assistant picks the tool. The example prompts below show the kind of request that triggers each one.
 
-Lookup tools return text from **your local copy** of the standard. Scanner tools return findings, each with a `severity`, a `pci_requirement_id`, an `issue_description` and a `remediation_step`, plus `asvs_requirement_ids` when an OWASP ASVS 5.0.0 requirement covers the same issue (see [Working with OWASP ASVS](Working-with-OWASP-ASVS)). See [Scanner Rules](Scanner-Rules) for every check.
+Lookup tools return text from **your local copy** of the standard. Values the tool estimates itself (frequency, evidence types, components, data elements, automation potential, keywords and SAQ mapping) come back under a `derived` key with a note, apart from the standard's text: they are not PCI DSS requirements. Scanner tools return findings, each with a `severity`, a `pci_requirement_id`, an `issue_description` and a `remediation_step`, plus `asvs_requirement_ids` when an OWASP ASVS 5.0.0 requirement covers the same issue (see [Working with OWASP ASVS](Working-with-OWASP-ASVS)). See [Scanner Rules](Scanner-Rules) for every check.
 
 ## Looking up the standard
 
 ### `get_requirement_details`
-- **Parameters:** `requirement_id`, a control (`"6.4.3"`), a section (`"6.4"`) or a whole requirement (`"6"`). Prefixes like "Req." are ignored.
-- **Returns:** the full record for a control (requirement, customized approach objective, applicability notes, testing procedures, guidance, metadata), or a summary list of the controls under a section or requirement.
+- **Parameters:** `requirement_id`, a control (`"6.4.3"`, `"A1.1.1"`), a section (`"6.4"`), a whole requirement (`"6"`) or an appendix (`"A1"`, `"A2"`, `"A3"`). Prefixes like "Req." are ignored.
+- **Returns:** the full record for a control (requirement, customized approach objective, applicability notes, testing procedures, guidance, and the estimated fields under `derived`), or a summary list of the controls under a section or requirement.
 - **Example prompt:** *"What exactly does requirement 8.3.6 say?"*
 
 ### `search_pci_controls`
-- **Parameters:** `query`; optional `requirement_number` (1-12), `component` (e.g. `"Payment Page"`, `"Database"`), `frequency`, `effective_status` (`immediate` or `post_march_2025`), `limit` (default 10, max 50).
-- **Returns:** ranked summaries, plus `search_mode` (`hybrid` when embeddings are built, otherwise `lexical`).
+- **Parameters:** `query`; optional `requirement_number` (1-12; Appendix A controls have none), `component` (e.g. `"Payment Page"`, `"Database"`), `frequency`, `effective_status` (`immediate` or `post_march_2025`), `limit` (default 10, max 50).
+- **Returns:** ranked summaries, each with its estimated frequency under `derived`, plus `search_mode` (`hybrid` when embeddings are built, otherwise `lexical`).
 - **Example prompt:** *"How do I protect cardholder data from tampered JavaScript on our checkout page?"* (top results: 6.4.3, 11.6.1)
 
 ### `get_related_controls`
@@ -25,24 +25,24 @@ Lookup tools return text from **your local copy** of the standard. Scanner tools
 
 ### `get_testing_and_evidence_guide`
 - **Parameters:** `requirement_id`.
-- **Returns:** the testing procedures grouped by action (Examine, Interview, Observe, Test), the evidence types an assessor will look for, and how often the control applies.
+- **Returns:** the testing procedures grouped by action (Examine, Interview, Observe, Test), and, under `derived`, the tool's estimates of the evidence types an assessor will look for and of how often the control applies.
 - **Example prompt:** *"What evidence will a QSA expect for 11.3.1?"*
 
 ### `list_periodic_tasks`
 - **Parameters:** `frequency`: `Continuous`, `Upon change`, `Quarterly`, `Semi-annually` or `Annually` (spelling variants such as "semi-annual" work).
-- **Returns:** the controls with that schedule.
-- **Example prompt:** *"Which compliance tasks must we run every quarter?"* (3.2.1, 11.2.1, 11.3.1, 11.3.2)
+- **Returns:** the controls with that schedule, and a `note` saying how schedules are estimated: the interval stated in the requirement text where there is one, otherwise Continuous for technical controls and Unspecified for process controls.
+- **Example prompt:** *"Which compliance tasks must we run every quarter?"* (3.2.1, 11.2.1, 11.3.1, 11.3.2, A3.2.1, A3.2.5)
 
 ### `get_post_march_2025_requirements`
 - **Parameters:** optional `requirement_number`.
-- **Returns:** the 46 controls in Requirements 1-12 that were best practice until 31 March 2025 and are mandatory now.
+- **Returns:** the 51 controls that were best practice until 31 March 2025 and are mandatory now: 47 in Requirements 1-12 and 4 in Appendix A. With `requirement_number`, only that requirement's controls.
 - **Example prompt:** *"What became mandatory in PCI DSS in 2025 for Requirement 8?"*
 
 ### `generate_saq_checklist`
 - **Parameters:** `saq_type` (`SAQ-A`, `SAQ-A-EP` or `SAQ-D`; "saq a-ep" works too); optional `requirement_number`.
-- **Returns:** a Markdown checklist with each control's frequency and effective date.
+- **Returns:** a Markdown checklist with each control's estimated frequency and effective date.
 - **Example prompt:** *"Generate an SAQ-A checklist for Requirement 6."*
-- **Note:** the SAQ mapping is approximate. `SAQ-D` lists every control, including the 16 that apply only to service providers, which a merchant's SAQ D does not contain. Confirm it against the official SAQ and with your acquirer or QSA.
+- **Note:** the SAQ mapping is approximate. `SAQ-D` lists every control outside Appendix A3, including the 18 that apply only to service providers, which a merchant's SAQ D does not contain. Appendix A3 maps to no SAQ. Confirm it against the official SAQ and with your acquirer or QSA.
 
 ## Static checks
 
@@ -79,11 +79,31 @@ Text from the standard comes from your local copy and is shown here as `<...>`.
   "search_mode": "hybrid",
   "count": 3,
   "results": [
-    {"id": "6.4.3", "section_title": "<...>", "requirement": "<...>", "frequency": "Continuous",
-     "effective_date_status": "post_march_2025", "score": 0.0328},
+    {"id": "6.4.3", "section_title": "<...>", "requirement": "<...>", "effective_date_status": "post_march_2025",
+     "derived": {"frequency": "Continuous"}, "score": 0.0328},
     {"id": "11.6.1", "...": "..."},
     {"id": "2.2.4", "...": "..."}
   ]
+}
+```
+
+`get_requirement_details("6.4.3")` ends with the estimated fields:
+
+```json
+{
+  "id": "6.4.3",
+  "defined_approach_requirement": "<...>",
+  "...": "...",
+  "derived": {
+    "note": "Estimated by this tool from keywords in the requirement text; not part of the PCI DSS standard. Do not present these values as PCI DSS requirements.",
+    "frequency": "Continuous",
+    "evidence_types": ["Policy/Procedure", "..."],
+    "applicable_components": ["Payment Page", "..."],
+    "data_elements_in_scope": ["General CDE", "..."],
+    "automation_potential": "Code/Static Analysis",
+    "keywords": ["..."],
+    "saq_applicability": ["SAQ-A-EP", "..."]
+  }
 }
 ```
 
@@ -140,8 +160,8 @@ A scanner finding, with masked evidence:
 
 | URI | Content |
 |---|---|
-| `pci://requirements/overview` | The 12 principal requirements with section lists, control counts and post-March-2025 counts |
-| `pci://requirement/{id}` | The full JSON record for one control, e.g. `pci://requirement/6.4.3` |
+| `pci://requirements/overview` | The 12 principal requirements and, under `appendices`, Appendix A1-A3, each with section lists, control counts and post-March-2025 counts |
+| `pci://requirement/{id}` | The full JSON record for one control, e.g. `pci://requirement/6.4.3`, with the estimated fields under `derived` |
 
 ## Prompts
 
